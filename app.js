@@ -14,8 +14,7 @@ const elements = {
   table: document.querySelector('#document-table'),
   count: document.querySelector('#result-count'),
   pagination: document.querySelector('#pagination'),
-  districtGrid: document.querySelector('#district-grid'),
-  recentList: document.querySelector('#recent-list')
+  districtGrid: document.querySelector('#district-grid')
 };
 
 const ICON_DOWNLOAD = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
@@ -177,24 +176,6 @@ function updateSummary() {
   document.querySelector('#pilkada-count').textContent = `${pilkadaDone} / ${pilkadaTarget}`;
   document.querySelector('#pemilu-bar').style.width = `${pemiluTarget ? Math.min(100, (pemiluDone / pemiluTarget) * 100) : 0}%`;
   document.querySelector('#pilkada-bar').style.width = `${pilkadaTarget ? Math.min(100, (pilkadaDone / pilkadaTarget) * 100) : 0}%`;
-
-  const recent = [...verifiedDocs].reverse().slice(0, 3);
-  if (!recent.length) {
-    elements.recentList.innerHTML = '<li class="recent-empty">Belum ada dokumen terverifikasi yang ditayangkan.</li>';
-  } else {
-    elements.recentList.innerHTML = recent.map(doc => {
-      const safeUrl = /^https?:\/\//i.test(doc.url_blob || '') ? escapeHtml(doc.url_blob) : '#dokumen';
-      return `<li class="recent-item">
-        <a href="${safeUrl}" target="_blank" rel="noopener">
-          <div>
-            <strong>${escapeHtml(getTypeName(doc.jenis))} · ${escapeHtml(getDistrictName(doc.kecamatan))}</strong>
-            <span>${escapeHtml(doc.ukuran || '-')} · ${escapeHtml(doc.tanggal_unggah || '-')}</span>
-          </div>
-          ${ICON_DOWNLOAD}
-        </a>
-      </li>`;
-    }).join('');
-  }
 }
 
 ['change', 'input'].forEach(eventName => {
@@ -259,6 +240,5 @@ loadManifest()
   })
   .catch(() => {
     elements.count.textContent = 'Data tidak dapat dimuat';
-    elements.recentList.innerHTML = '<li class="recent-empty">Data belum dapat dimuat.</li>';
     elements.table.innerHTML = '<tr class="empty-row"><td colspan="6"><strong>Manifest belum dapat dibaca</strong>Muati ulang halaman atau hubungi pengelola portal.</td></tr>';
   });

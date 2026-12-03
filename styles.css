@@ -208,12 +208,11 @@ h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.15; }
 .hero-kpis strong { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hero-kpis span { font-size: 12px; color: rgba(255, 255, 255, .78); }
 
-.bento-side { display: grid; gap: 16px; }
-.bento-progress, .bento-recent { padding: 22px 24px; }
-.bento-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.bento-head h2 { font-size: 16px; font-weight: 700; }
+.bento-progress { padding: 28px 26px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.bento-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bento-head h2 { font-size: 18px; font-weight: 800; }
 .bento-badge {
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--maroon-soft);
   color: var(--maroon);
@@ -221,34 +220,12 @@ h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.15; }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.bento-link { color: var(--maroon); font-size: 13px; font-weight: 700; text-decoration: none; }
-.bento-link:hover { text-decoration: underline; }
 
-.progress-group + .progress-group { margin-top: 14px; }
-.progress-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: var(--muted); }
+.progress-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--muted); }
 .progress-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-.progress-track { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.progress-track { height: 10px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
 .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--maroon); transition: width .35s ease; }
 .progress-fill.gold { background: var(--gold); }
-
-.recent-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.recent-item a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 13px;
-  transition: border-color .15s ease, background .15s ease;
-}
-.recent-item a:hover { border-color: var(--maroon); background: var(--maroon-soft); }
-.recent-item strong { display: block; font-weight: 700; }
-.recent-item span { display: block; color: var(--muted); font-size: 12px; }
-.recent-empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
 
 .primary-button {
   min-height: 44px;
