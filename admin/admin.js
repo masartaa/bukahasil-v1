@@ -66,15 +66,32 @@ function isiPilihan() {
 }
 
 async function periksaSesi() {
+  const pengawas = new AbortController();
+  const batas = window.setTimeout(() => pengawas.abort(), 8000);
+
   try {
-    const respons = await fetch('/api/sesi', { credentials: 'same-origin' });
+    const respons = await fetch('/api/sesi', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: pengawas.signal
+    });
+    if (!respons.ok) {
+      throw new Error(`API sesi mengembalikan HTTP ${respons.status}`);
+    }
+
     const data = await respons.json();
     el.statusHalaman.hidden = true;
     el.panelMasuk.hidden = data.masuk;
     el.areaKerja.hidden = !data.masuk;
     el.keluar.hidden = !data.masuk;
-  } catch {
-    pesan(el.statusHalaman, 'Tidak dapat menghubungi server. Pastikan situs dijalankan lewat Vercel atau vercel dev.', 'galat');
+  } catch (galat) {
+    const timeout = galat instanceof DOMException && galat.name === 'AbortError';
+    const detail = timeout
+      ? 'Pemeriksaan sesi waktu habis setelah 8 detik.'
+      : 'API sesi tidak dapat dijangkau atau deploy Vercel belum memuat route /api/sesi.';
+    pesan(el.statusHalaman, detail, 'galat');
+  } finally {
+    window.clearTimeout(batas);
   }
 }
 
@@ -244,6 +261,8 @@ el.unduhManifest.addEventListener('click', () => {
   pesan(el.pesanManifest, 'Ganti manifest.json di repositori dengan berkas ini, lalu commit.', 'berhasil');
 });
 
+periksaSesi();
+
 fetch('../manifest.json')
   .then(respons => {
     if (!respons.ok) throw new Error('Manifest tidak dapat dibaca');
@@ -253,6 +272,8 @@ fetch('../manifest.json')
     state.manifest = data;
     isiPilihan();
     renderKelengkapan();
-    return periksaSesi();
   })
-  .catch(() => pesan(el.statusHalaman, 'manifest.json tidak dapat dibaca.', 'galat'));
+  .catch(() => {
+    el.statusHalaman.hidden = true;
+    pesan(el.ringkasKelengkapan, 'manifest.json tidak dapat dibaca.', 'galat');
+  });
