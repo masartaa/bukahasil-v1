@@ -14,8 +14,45 @@ const elements = {
   table: document.querySelector('#document-table'),
   count: document.querySelector('#result-count'),
   pagination: document.querySelector('#pagination'),
-  districtGrid: document.querySelector('#district-grid')
+  districtGrid: document.querySelector('#district-grid'),
+  dapilChips: document.querySelector('#dapil-chips'),
+  dapilLegend: document.querySelector('#dapil-legend'),
+  dapilMap: document.querySelector('#dapil-map')
 };
+
+const DAPIL_KAB = [
+  { kode: 'SEMARANG-1', nama: 'Semarang 1', kursi: 11, warna: '#7a0b0b', kecamatan: ['BERGAS', 'UNGARAN-BARAT', 'UNGARAN-TIMUR'] },
+  { kode: 'SEMARANG-2', nama: 'Semarang 2', kursi: 11, warna: '#1d4ed8', kecamatan: ['TUNTANG', 'BANYUBIRU', 'BAWEN', 'PRINGAPUS'] },
+  { kode: 'SEMARANG-3', nama: 'Semarang 3', kursi: 9, warna: '#166534', kecamatan: ['SURUH', 'PABELAN', 'BRINGIN', 'BANCAK'] },
+  { kode: 'SEMARANG-4', nama: 'Semarang 4', kursi: 10, warna: '#b45309', kecamatan: ['GETASAN', 'TENGARAN', 'SUSUKAN', 'KALIWUNGU'] },
+  { kode: 'SEMARANG-5', nama: 'Semarang 5', kursi: 9, warna: '#6d28d9', kecamatan: ['JAMBU', 'SUMOWONO', 'AMBARAWA', 'BANDUNGAN'] }
+];
+
+const KOORDINAT_KEC = {
+  'UNGARAN-BARAT': [-7.136, 110.402],
+  'UNGARAN-TIMUR': [-7.145, 110.433],
+  BERGAS: [-7.194, 110.422],
+  PRINGAPUS: [-7.204, 110.478],
+  BAWEN: [-7.243, 110.431],
+  BANDUNGAN: [-7.224, 110.369],
+  SUMOWONO: [-7.235, 110.312],
+  AMBARAWA: [-7.260, 110.405],
+  JAMBU: [-7.291, 110.365],
+  BANYUBIRU: [-7.309, 110.408],
+  TUNTANG: [-7.283, 110.464],
+  BRINGIN: [-7.267, 110.525],
+  BANCAK: [-7.259, 110.588],
+  PABELAN: [-7.319, 110.541],
+  SURUH: [-7.369, 110.577],
+  GETASAN: [-7.386, 110.435],
+  TENGARAN: [-7.419, 110.517],
+  SUSUKAN: [-7.439, 110.581],
+  KALIWUNGU: [-7.475, 110.618]
+};
+
+let mapInstance = null;
+let mapLayerGroup = null;
+let activeDapil = '';
 
 const ICON_DOWNLOAD = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 const ICON_CHECK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -32,6 +69,18 @@ function getTypeName(code) {
 
 function getDistrictName(code) {
   return manifest.kecamatan.find(district => district.kode === code)?.nama || code;
+}
+
+function getDapilLabel(doc) {
+  if (doc.dapil) return doc.dapil;
+  const kec = manifest.kecamatan.find(item => item.kode === doc.kecamatan);
+  if (kec?.dapil?.[doc.jenis]) return kec.dapil[doc.jenis];
+  if (doc.jenis === 'DPR-RI') return 'Dapil Jawa Tengah 1';
+  if (doc.jenis === 'DPRD-PROV') return 'Dapil Jawa Tengah 2';
+  if (doc.jenis === 'DPRD-KAB') {
+    return DAPIL_KAB.find(d => d.kecamatan.includes(doc.kecamatan))?.nama || '-';
+  }
+  return '-';
 }
 
 function getStatusClass(status) {
@@ -88,7 +137,7 @@ function renderTable() {
       return `<tr>
         <td data-label="Jenis pemilihan"><strong>${escapeHtml(getTypeName(doc.jenis))}</strong></td>
         <td data-label="Kecamatan">${escapeHtml(getDistrictName(doc.kecamatan))}</td>
-        <td data-label="Dapil">${escapeHtml(doc.dapil || '-')}</td>
+        <td data-label="Dapil">${escapeHtml(getDapilLabel(doc))}</td>
         <td data-label="Status"><span class="status ${getStatusClass(doc.status)}">${statusIcon}${escapeHtml(doc.status)}</span></td>
         <td data-label="Berkas">${doc.ukuran ? escapeHtml(doc.ukuran) : '-'}</td>
         <td class="action-cell">${verified ? `<a class="download-button" href="${escapeHtml(doc.url_blob)}" target="_blank" rel="noopener">${ICON_DOWNLOAD}Unduh PDF</a>` : '<span class="download-button disabled">Belum tersedia</span>'}</td>
@@ -231,12 +280,109 @@ async function loadManifest() {
   throw new Error('Manifest tidak dapat dimuat');
 }
 
+function renderDapilMap() {
+  if (!elements.dapilChips || !elements.dapilLegend) return;
+  const totalJenis = manifest.jenis_pemilihan.length;
+
+  elements.dapilChips.innerHTML = `<button class="chip" type="button" data-dapil="" aria-pressed="${activeDapil === ''}">Semua Dapil</button>` +
+    DAPIL_KAB.map(d =>
+      `<button class="chip" type="button" data-dapil="${d.kode}" aria-pressed="${activeDapil === d.kode}">${d.nama}</button>`
+    ).join('');
+
+  elements.dapilLegend.innerHTML = DAPIL_KAB.map(d => {
+    const namaKec = d.kecamatan.map(k => escapeHtml(getDistrictName(k))).join(', ');
+    return `<button class="dapil-item${activeDapil === d.kode ? ' aktif' : ''}" type="button" data-dapil="${d.kode}">
+      <div class="dapil-item-head">
+        <span class="dapil-item-title"><span class="dapil-dot" style="background:${d.warna}"></span>${d.nama}</span>
+        <span class="dapil-kursi">${d.kursi} kursi</span>
+      </div>
+      <p class="dapil-item-kec">${namaKec}</p>
+    </button>`;
+  }).join('');
+
+  const pilihDapil = kode => {
+    activeDapil = activeDapil === kode ? '' : kode;
+    renderDapilMap();
+  };
+  elements.dapilChips.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeDapil = btn.dataset.dapil;
+      renderDapilMap();
+    });
+  });
+  elements.dapilLegend.querySelectorAll('.dapil-item').forEach(btn => {
+    btn.addEventListener('click', () => pilihDapil(btn.dataset.dapil));
+  });
+
+  if (typeof window.L === 'undefined' || !elements.dapilMap) {
+    if (elements.dapilMap) {
+      elements.dapilMap.innerHTML = '<p style="padding:24px;color:var(--muted);font-size:14px">Peta tidak dapat dimuat (periksa koneksi internet).</p>';
+    }
+    return;
+  }
+
+  if (!mapInstance) {
+    mapInstance = window.L.map(elements.dapilMap, { scrollWheelZoom: false }).setView([-7.295, 110.465], 11);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 16,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(mapInstance);
+    mapLayerGroup = window.L.layerGroup().addTo(mapInstance);
+  }
+
+  mapLayerGroup.clearLayers();
+  const bounds = [];
+  const dapilTampil = activeDapil ? DAPIL_KAB.filter(d => d.kode === activeDapil) : DAPIL_KAB;
+
+  dapilTampil.forEach(dapil => {
+    dapil.kecamatan.forEach(kode => {
+      const posisi = KOORDINAT_KEC[kode];
+      if (!posisi) return;
+      bounds.push(posisi);
+      const jumlahVerif = new Set(
+        manifest.dokumen
+          .filter(doc => doc.kecamatan === kode && doc.status === 'Terverifikasi')
+          .map(doc => doc.jenis)
+      ).size;
+
+      const marker = window.L.circleMarker(posisi, {
+        radius: 10,
+        color: '#ffffff',
+        weight: 2.5,
+        fillColor: dapil.warna,
+        fillOpacity: 0.92
+      }).addTo(mapLayerGroup);
+
+      marker.bindTooltip(`${getDistrictName(kode)} (${dapil.nama})`, { direction: 'top', offset: [0, -8] });
+      const popup = document.createElement('div');
+      popup.className = 'map-popup';
+      popup.innerHTML = `<strong>Kec. ${escapeHtml(getDistrictName(kode))}</strong><span>${escapeHtml(dapil.nama)} (${dapil.kursi} kursi) · ${jumlahVerif}/${totalJenis} dokumen</span>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Lihat dokumen kecamatan';
+      btn.addEventListener('click', () => {
+        elements.district.value = kode;
+        currentPage = 1;
+        renderTable();
+        document.querySelector('#dokumen').scrollIntoView({ behavior: 'smooth' });
+      });
+      popup.appendChild(btn);
+      marker.bindPopup(popup);
+    });
+  });
+
+  if (bounds.length) {
+    mapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: activeDapil ? 12 : 11 });
+  }
+}
+
 loadManifest()
   .then(data => {
     manifest = data;
     populateOptions();
     updateSummary();
     renderTable();
+    renderDapilMap();
   })
   .catch(() => {
     elements.count.textContent = 'Data tidak dapat dimuat';

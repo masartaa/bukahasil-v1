@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,6 +22,7 @@
       <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
         <a class="active" href="#beranda">Beranda</a>
         <a href="#dokumen">Unduh Dokumen</a>
+        <a href="#peta-dapil">Peta Dapil</a>
         <a href="#kecamatan">Kecamatan</a>
         <a href="#tentang">Tentang</a>
       </nav>
@@ -121,6 +123,25 @@
       <div class="pagination" id="pagination" aria-label="Navigasi halaman"></div>
     </section>
 
+    <section class="dapil-section" id="peta-dapil">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">PKPU No. 6 Tahun 2023</p>
+          <h2>Peta Daerah Pemilihan</h2>
+        </div>
+        <p class="result-count">5 Dapil DPRD Kabupaten · 50 Kursi</p>
+      </div>
+
+      <div class="chip-bar" id="dapil-chips" role="group" aria-label="Filter daerah pemilihan"></div>
+
+      <div class="dapil-layout">
+        <div class="bento-card dapil-map-card">
+          <div id="dapil-map" class="dapil-map" role="region" aria-label="Peta sebaran 19 kecamatan berdasarkan Dapil Kabupaten Semarang"></div>
+        </div>
+        <aside class="bento-card dapil-legend" id="dapil-legend" aria-label="Legenda daerah pemilihan"></aside>
+      </div>
+    </section>
+
     <section class="district-section" id="kecamatan">
       <div class="section-heading">
         <div>
@@ -147,6 +168,7 @@
     <p>Dokumen yang berlaku adalah salinan resmi KPU.</p>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>

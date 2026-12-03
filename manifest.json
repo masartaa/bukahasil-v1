@@ -2,7 +2,7 @@
   "meta": {
     "versi": 1,
     "tanggal_pembaruan": "2026-12-03",
-    "catatan": "Manifest awal. Dokumen resmi belum diisi."
+    "catatan": "Manifest awal. Pemetaan dapil merujuk PKPU Nomor 6 Tahun 2023."
   },
   "jenis_pemilihan": [
     {"kode": "PILPRES", "nama": "Presiden dan Wakil Presiden", "kategori": "pemilu"},
@@ -14,34 +14,34 @@
     {"kode": "PILBUP", "nama": "Bupati dan Wakil Bupati", "kategori": "pilkada"}
   ],
   "kecamatan": [
-    {"kode": "AMBARAWA", "nama": "Ambarawa", "dapil": {}},
-    {"kode": "BANYUBIRU", "nama": "Banyubiru", "dapil": {}},
-    {"kode": "BANCAK", "nama": "Bancak", "dapil": {}},
-    {"kode": "BANDUNGAN", "nama": "Bandungan", "dapil": {}},
-    {"kode": "BAWEN", "nama": "Bawen", "dapil": {}},
-    {"kode": "BERGAS", "nama": "Bergas", "dapil": {}},
-    {"kode": "BRINGIN", "nama": "Bringin", "dapil": {}},
-    {"kode": "GETASAN", "nama": "Getasan", "dapil": {}},
-    {"kode": "JAMBU", "nama": "Jambu", "dapil": {}},
-    {"kode": "KALIWUNGU", "nama": "Kaliwungu", "dapil": {}},
-    {"kode": "PABELAN", "nama": "Pabelan", "dapil": {}},
-    {"kode": "PRINGAPUS", "nama": "Pringapus", "dapil": {}},
-    {"kode": "SUMOWONO", "nama": "Sumowono", "dapil": {}},
-    {"kode": "SURUH", "nama": "Suruh", "dapil": {}},
-    {"kode": "SUSUKAN", "nama": "Susukan", "dapil": {}},
-    {"kode": "TENGARAN", "nama": "Tengaran", "dapil": {}},
-    {"kode": "TUNTANG", "nama": "Tuntang", "dapil": {}},
-    {"kode": "UNGARAN-BARAT", "nama": "Ungaran Barat", "dapil": {}},
-    {"kode": "UNGARAN-TIMUR", "nama": "Ungaran Timur", "dapil": {}}
+    {"kode": "AMBARAWA", "nama": "Ambarawa", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 5"}},
+    {"kode": "BANYUBIRU", "nama": "Banyubiru", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 2"}},
+    {"kode": "BANCAK", "nama": "Bancak", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 3"}},
+    {"kode": "BANDUNGAN", "nama": "Bandungan", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 5"}},
+    {"kode": "BAWEN", "nama": "Bawen", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 2"}},
+    {"kode": "BERGAS", "nama": "Bergas", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 1"}},
+    {"kode": "BRINGIN", "nama": "Bringin", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 3"}},
+    {"kode": "GETASAN", "nama": "Getasan", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 4"}},
+    {"kode": "JAMBU", "nama": "Jambu", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 5"}},
+    {"kode": "KALIWUNGU", "nama": "Kaliwungu", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 4"}},
+    {"kode": "PABELAN", "nama": "Pabelan", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 3"}},
+    {"kode": "PRINGAPUS", "nama": "Pringapus", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 2"}},
+    {"kode": "SUMOWONO", "nama": "Sumowono", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 5"}},
+    {"kode": "SURUH", "nama": "Suruh", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 3"}},
+    {"kode": "SUSUKAN", "nama": "Susukan", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 4"}},
+    {"kode": "TENGARAN", "nama": "Tengaran", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 4"}},
+    {"kode": "TUNTANG", "nama": "Tuntang", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 2"}},
+    {"kode": "UNGARAN-BARAT", "nama": "Ungaran Barat", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 1"}},
+    {"kode": "UNGARAN-TIMUR", "nama": "Ungaran Timur", "dapil": {"DPR-RI": "Dapil Jawa Tengah 1", "DPRD-PROV": "Dapil Jawa Tengah 2", "DPRD-KAB": "Semarang 1"}}
   ],
   "dapil": [
-    {"kode": "DPR-RI-JATENG-1", "jenis": "DPR-RI", "nama": "Dapil Jawa Tengah 1", "kecamatan": []},
-    {"kode": "DPRD-PROV-JATENG-2", "jenis": "DPRD-PROV", "nama": "Dapil Jawa Tengah 2", "kecamatan": []},
-    {"kode": "SEMARANG-1", "jenis": "DPRD-KAB", "nama": "Semarang 1", "kecamatan": []},
-    {"kode": "SEMARANG-2", "jenis": "DPRD-KAB", "nama": "Semarang 2", "kecamatan": []},
-    {"kode": "SEMARANG-3", "jenis": "DPRD-KAB", "nama": "Semarang 3", "kecamatan": []},
-    {"kode": "SEMARANG-4", "jenis": "DPRD-KAB", "nama": "Semarang 4", "kecamatan": []},
-    {"kode": "SEMARANG-5", "jenis": "DPRD-KAB", "nama": "Semarang 5", "kecamatan": []}
+    {"kode": "DPR-RI-JATENG-1", "jenis": "DPR-RI", "nama": "Dapil Jawa Tengah 1", "kecamatan": ["AMBARAWA", "BANYUBIRU", "BANCAK", "BANDUNGAN", "BAWEN", "BERGAS", "BRINGIN", "GETASAN", "JAMBU", "KALIWUNGU", "PABELAN", "PRINGAPUS", "SUMOWONO", "SURUH", "SUSUKAN", "TENGARAN", "TUNTANG", "UNGARAN-BARAT", "UNGARAN-TIMUR"]},
+    {"kode": "DPRD-PROV-JATENG-2", "jenis": "DPRD-PROV", "nama": "Dapil Jawa Tengah 2", "kecamatan": ["AMBARAWA", "BANYUBIRU", "BANCAK", "BANDUNGAN", "BAWEN", "BERGAS", "BRINGIN", "GETASAN", "JAMBU", "KALIWUNGU", "PABELAN", "PRINGAPUS", "SUMOWONO", "SURUH", "SUSUKAN", "TENGARAN", "TUNTANG", "UNGARAN-BARAT", "UNGARAN-TIMUR"]},
+    {"kode": "SEMARANG-1", "jenis": "DPRD-KAB", "nama": "Semarang 1", "kursi": 11, "kecamatan": ["BERGAS", "UNGARAN-BARAT", "UNGARAN-TIMUR"]},
+    {"kode": "SEMARANG-2", "jenis": "DPRD-KAB", "nama": "Semarang 2", "kursi": 11, "kecamatan": ["TUNTANG", "BANYUBIRU", "BAWEN", "PRINGAPUS"]},
+    {"kode": "SEMARANG-3", "jenis": "DPRD-KAB", "nama": "Semarang 3", "kursi": 9, "kecamatan": ["SURUH", "PABELAN", "BRINGIN", "BANCAK"]},
+    {"kode": "SEMARANG-4", "jenis": "DPRD-KAB", "nama": "Semarang 4", "kursi": 10, "kecamatan": ["GETASAN", "TENGARAN", "SUSUKAN", "KALIWUNGU"]},
+    {"kode": "SEMARANG-5", "jenis": "DPRD-KAB", "nama": "Semarang 5", "kursi": 9, "kecamatan": ["JAMBU", "SUMOWONO", "AMBARAWA", "BANDUNGAN"]}
   ],
   "dokumen": []
 }
