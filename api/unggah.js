@@ -3,6 +3,12 @@ import { terkonfigurasi, sudahMasuk } from './_auth.js';
 
 const BATAS_UKURAN = 25 * 1024 * 1024;
 const POLA_TAHUN = /^\d{4}$/;
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
 // Hanya huruf besar, angka, dan tanda hubung. Ini yang mencegah karakter aneh dan path traversal
 // masuk ke nama berkas, bukan daftar jenis pemilihan yang harus disalin ulang di sini.
 const POLA_KODE = /^[A-Z0-9-]{2,30}$/;
@@ -70,6 +76,8 @@ export async function POST(permintaan) {
   if (String.fromCharCode(...kepala) !== '%PDF-') {
     return Response.json({ pesan: 'Berkas bukan PDF.' }, { status: 415 });
   }
+
+  const pathname = `${tahun}_${jenis}_${kecamatan}_v${versi}.pdf`;
 
   // Versi lama tidak boleh tertimpa, jadi keberadaan berkas diperiksa lebih dulu.
   // Ini juga memberi pesan yang pasti, bukan menebak dari galat unggah.
