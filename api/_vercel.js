@@ -1,5 +1,12 @@
-export async function kirimResponsVercel(handler, permintaanNode) {
+export async function kirimResponsVercel(handler, permintaanNode, metodeDiizinkan) {
   const metode = permintaanNode.method || 'GET';
+  if (metodeDiizinkan && metode !== metodeDiizinkan) {
+    return Response.json(
+      { pesan: 'Metode tidak diizinkan.' },
+      { status: 405, headers: { Allow: metodeDiizinkan } }
+    );
+  }
+
   const host = permintaanNode.headers.host || 'localhost';
   const protokol = permintaanNode.headers['x-forwarded-proto'] || 'https';
   const headers = new Headers();
@@ -10,9 +17,21 @@ export async function kirimResponsVercel(handler, permintaanNode) {
 
   let body;
   if (metode !== 'GET' && metode !== 'HEAD') {
-    const chunks = [];
-    for await (const chunk of permintaanNode) chunks.push(chunk);
-    body = Buffer.concat(chunks);
+    // Vercel sudah mem-parse req.body untuk JSON/form-urlencoded sehingga stream req bisa sudah habis.
+    if (permintaanNode.body !== undefined && permintaanNode.body !== null) {
+      if (Buffer.isBuffer(permintaanNode.body)) {
+        body = permintaanNode.body;
+      } else if (typeof permintaanNode.body === 'string') {
+        body = Buffer.from(permintaanNode.body);
+      } else {
+        body = Buffer.from(JSON.stringify(permintaanNode.body));
+        if (!headers.has('content-type')) headers.set('content-type', 'application/json');
+      }
+    } else {
+      const chunks = [];
+      for await (const chunk of permintaanNode) chunks.push(chunk);
+      body = Buffer.concat(chunks);
+    }
   }
 
   const permintaanWeb = new Request(`${protokol}://${host}${permintaanNode.url || '/'}`, {

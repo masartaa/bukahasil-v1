@@ -3,6 +3,7 @@ let manifest = null;
 let currentPage = 1;
 
 const elements = {
+  year: document.querySelector('#year-filter'),
   type: document.querySelector('#type-filter'),
   district: document.querySelector('#district-filter'),
   status: document.querySelector('#status-filter'),
@@ -34,21 +35,24 @@ function getStatusClass(status) {
 }
 
 function visibleDocuments() {
+  const year = elements.year.value;
   const type = elements.type.value;
   const district = elements.district.value;
   const status = elements.status.value;
   const query = elements.search.value.trim().toLowerCase();
 
   return manifest.dokumen.filter(document => {
+    const matchesYear = !year || String(document.tahun) === year;
     const matchesType = !type || document.jenis === type;
     const matchesDistrict = !district || document.kecamatan === district;
     const matchesStatus = !status || document.status === status;
     const haystack = `${getTypeName(document.jenis)} ${getDistrictName(document.kecamatan)} ${document.dapil || ''}`.toLowerCase();
-    return matchesType && matchesDistrict && matchesStatus && haystack.includes(query);
+    return matchesYear && matchesType && matchesDistrict && matchesStatus && haystack.includes(query);
   });
 }
 
 function renderTable() {
+  if (!manifest) return;
   const documents = visibleDocuments();
   const totalPages = Math.max(1, Math.ceil(documents.length / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
@@ -64,7 +68,7 @@ function renderTable() {
     elements.table.innerHTML = `<tr class="empty-row"><td colspan="6"><strong>${isDataEmpty ? 'Data dokumen belum tersedia' : 'Tidak ada dokumen yang sesuai'}</strong>${isDataEmpty ? 'Pengunggahan dan pemeriksaan dokumen resmi sedang dipersiapkan.' : 'Coba ubah pilihan filter atau kata pencarian.'}</td></tr>`;
   } else {
     elements.table.innerHTML = pageDocuments.map(document => {
-      const verified = document.status === 'Terverifikasi' && document.url_blob;
+      const verified = document.status === 'Terverifikasi' && /^https?:\/\//i.test(document.url_blob || '');
       return `<tr>
         <td>${escapeHtml(getTypeName(document.jenis))}</td>
         <td>${escapeHtml(getDistrictName(document.kecamatan))}</td>
@@ -120,7 +124,7 @@ function updateSummary() {
 }
 
 ['change', 'input'].forEach(eventName => {
-  [elements.type, elements.district, elements.status, elements.search].forEach(control => {
+  [elements.year, elements.type, elements.district, elements.status, elements.search].forEach(control => {
     control.addEventListener(eventName, () => {
       currentPage = 1;
       renderTable();
@@ -145,6 +149,7 @@ menuButton.addEventListener('click', () => {
 
 mainNav.querySelectorAll('a').forEach(link => {
   link.addEventListener('click', () => {
+    mainNav.querySelectorAll('a').forEach(item => item.classList.toggle('active', item === link));
     menuButton.setAttribute('aria-expanded', 'false');
     mainNav.classList.remove('open');
   });

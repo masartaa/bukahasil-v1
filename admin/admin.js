@@ -32,6 +32,21 @@ function pesan(node, teks, jenis = '') {
   node.textContent = teks;
 }
 
+function escapeHtml(nilai) {
+  return String(nilai).replace(/[&<>'"]/g, karakter => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  })[karakter]);
+}
+
+async function bacaRespons(respons) {
+  const jenis = respons.headers.get('content-type') || '';
+  if (jenis.includes('application/json')) {
+    return respons.json().catch(() => ({}));
+  }
+  const teks = await respons.text().catch(() => '');
+  return { pesan: teks || `Server mengembalikan HTTP ${respons.status}` };
+}
+
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
@@ -105,6 +120,11 @@ function bersihkanPratinjau() {
 async function pratinjau(berkas) {
   bersihkanPratinjau();
   if (!berkas) return;
+  if (!state.manifest) {
+    state.galat = true;
+    pesan(el.pesanUnggah, 'manifest.json belum selesai dimuat. Muat ulang halaman jika terus terjadi.', 'galat');
+    return;
+  }
 
   if (berkas.size > BATAS_UKURAN) {
     state.galat = true;
@@ -135,16 +155,18 @@ async function pratinjau(berkas) {
 
   el.pratinjau.hidden = false;
   el.pratinjau.innerHTML = `
-    <dt>Nama berkas</dt><dd>${POLA_NAMA(tahun, jenis, kecamatan, versi)}</dd>
-    <dt>Jenis</dt><dd>${namaJenis(jenis)}</dd>
-    <dt>Ukuran</dt><dd>${formatBytes(berkas.size)}</dd>
-    <dt>Hash SHA-256</dt><dd>${state.hash}</dd>
+    <dt>Nama berkas</dt><dd>${escapeHtml(POLA_NAMA(tahun, jenis, kecamatan, versi))}</dd>
+    <dt>Jenis</dt><dd>${escapeHtml(namaJenis(jenis))}</dd>
+    <dt>Ukuran</dt><dd>${escapeHtml(formatBytes(berkas.size))}</dd>
+    <dt>Hash SHA-256</dt><dd>${escapeHtml(state.hash)}</dd>
     <dt>Status awal</dt><dd>Dalam pemeriksaan, belum tayang</dd>`;
   pesan(el.pesanUnggah, 'Berkas siap diunggah.', 'berhasil');
 }
 
 el.formMasuk.addEventListener('submit', async peristiwa => {
   peristiwa.preventDefault();
+  const tombol = el.formMasuk.querySelector('button[type="submit"]');
+  tombol.disabled = true;
   pesan(el.pesanMasuk, 'Memeriksa sandi...', 'proses');
   try {
     const respons = await fetch('/api/masuk', {
@@ -154,15 +176,7 @@ el.formMasuk.addEventListener('submit', async peristiwa => {
       body: JSON.stringify({ sandi: el.sandi.value })
     });
 
-    let data = {};
-    const jenis = respons.headers.get('content-type') || '';
-    if (jenis.includes('application/json')) {
-      data = await respons.json();
-    } else {
-      const teks = await respons.text();
-      data.pesan = teks || `Server mengembalikan HTTP ${respons.status}`;
-    }
-
+    const data = await bacaRespons(respons);
     if (!respons.ok) {
       pesan(el.pesanMasuk, data.pesan || `Tidak dapat masuk (HTTP ${respons.status}).`, 'galat');
       return;
@@ -173,6 +187,8 @@ el.formMasuk.addEventListener('submit', async peristiwa => {
     el.berkas.focus();
   } catch {
     pesan(el.pesanMasuk, 'Tidak dapat menghubungi server.', 'galat');
+  } finally {
+    tombol.disabled = false;
   }
 });
 
@@ -186,6 +202,10 @@ el.berkas.addEventListener('change', () => pratinjau(el.berkas.files[0]));
 
 el.formUnggah.addEventListener('submit', async peristiwa => {
   peristiwa.preventDefault();
+  if (!state.manifest) {
+    pesan(el.pesanUnggah, 'manifest.json belum dimuat.', 'galat');
+    return;
+  }
   const berkas = el.berkas.files[0];
   if (!berkas) {
     state.galat = true;
@@ -209,21 +229,28 @@ el.formUnggah.addEventListener('submit', async peristiwa => {
   muatan.append('versi', String(versi));
   muatan.append('berkas', berkas);
 
+  const tombol = el.formUnggah.querySelector('button[type="submit"]');
+  tombol.disabled = true;
   pesan(el.pesanUnggah, `Mengunggah ${POLA_NAMA(tahun, jenis, kecamatan, versi)}...`, 'proses');
 
   try {
     const respons = await fetch('/api/unggah', { method: 'POST', credentials: 'same-origin', body: muatan });
-    const data = await respons.json();
+    const data = await bacaRespons(respons);
     if (respons.status === 401) {
       pesan(el.pesanUnggah, data.pesan || 'Sesi berakhir. Masuk ulang.', 'galat');
       await periksaSesi();
       return;
     }
+    if (respons.status === 413) {
+      pesan(el.pesanUnggah, data.pesan || 'Ukuran berkas melebihi batas unggah server.', 'galat');
+      return;
+    }
     if (!respons.ok) {
-      pesan(el.pesanUnggah, data.pesan || 'Unggah gagal.', 'galat');
+      pesan(el.pesanUnggah, data.pesan || `Unggah gagal (HTTP ${respons.status}).`, 'galat');
       return;
     }
 
+    const ukuranTeks = typeof data.ukuran === 'number' ? formatBytes(data.ukuran) : String(data.ukuran || formatBytes(berkas.size));
     const entri = {
       id: `${tahun}-${jenis}-${kecamatan}-v${versi}`,
       tahun,
@@ -232,7 +259,7 @@ el.formUnggah.addEventListener('submit', async peristiwa => {
       dapil: '',
       status: 'Dalam pemeriksaan',
       url_blob: data.url,
-      ukuran: formatBytes(data.ukuran),
+      ukuran: ukuranTeks,
       hash_sha256: state.hash,
       versi,
       tanggal_unggah: new Date().toISOString().slice(0, 10),
@@ -245,10 +272,10 @@ el.formUnggah.addEventListener('submit', async peristiwa => {
     el.panelHasil.hidden = false;
     pesan(el.pesanManifest, '');
     el.daftarBaru.innerHTML = `
-      <li><strong>${entri.id}</strong></li>
-      <li>${entri.url_blob}</li>
-      <li>${entri.ukuran} · ${entri.hash_sha256}</li>
-      <li>Status: ${entri.status}</li>`;
+      <li><strong>${escapeHtml(entri.id)}</strong></li>
+      <li>${escapeHtml(entri.url_blob)}</li>
+      <li>${escapeHtml(entri.ukuran)} · ${escapeHtml(entri.hash_sha256)}</li>
+      <li>Status: ${escapeHtml(entri.status)}</li>`;
     pesan(el.pesanUnggah, 'Unggah selesai.', 'berhasil');
 
     el.formUnggah.reset();
@@ -257,6 +284,8 @@ el.formUnggah.addEventListener('submit', async peristiwa => {
     el.panelHasil.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch {
     pesan(el.pesanUnggah, 'Tidak dapat menghubungi server.', 'galat');
+  } finally {
+    tombol.disabled = false;
   }
 });
 

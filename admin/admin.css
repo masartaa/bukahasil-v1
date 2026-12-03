@@ -4,7 +4,7 @@
 .admin-main h2 { font-size: 26px; }
 
 .admin-state { margin: 0 0 16px; color: var(--muted); font-family: Arial, sans-serif; }
-.admin-panel { margin-bottom: 18px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--green); }
+.admin-panel { margin-bottom: 18px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--maroon); }
 .admin-note { margin: 12px 0 20px; max-width: 640px; color: #4d5c55; font-family: Arial, sans-serif; font-size: 14px; }
 .admin-note code { padding: 1px 4px; background: #eef1ed; font-size: 13px; }
 
@@ -13,6 +13,7 @@
 .admin-form input, .admin-form select { min-height: 44px; width: 100%; padding: 8px 10px; border: 1px solid #bdc6bf; background: white; color: var(--ink); font-size: 15px; }
 .admin-form input[type="file"] { padding: 10px; background: #fafbf9; }
 .admin-form .primary-button { justify-self: start; border: 0; cursor: pointer; }
+.admin-form button:disabled { opacity: 0.6; cursor: wait; }
 
 /* Pesan galat ditandai teks tebal dan garis, bukan hanya warna, supaya tetap terbaca. */
 .admin-status:empty { display: none; }

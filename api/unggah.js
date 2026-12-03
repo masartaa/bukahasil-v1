@@ -4,12 +4,6 @@ import { kirimResponsVercel, tulisResponsVercel } from './_vercel.js';
 
 const BATAS_UKURAN = 25 * 1024 * 1024;
 const POLA_TAHUN = /^\d{4}$/;
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
-}
 // Hanya huruf besar, angka, dan tanda hubung. Ini yang mencegah karakter aneh dan path traversal
 // masuk ke nama berkas, bukan daftar jenis pemilihan yang harus disalin ulang di sini.
 const POLA_KODE = /^[A-Z0-9-]{2,30}$/;
@@ -100,7 +94,7 @@ export async function POST(permintaan) {
       allowOverwrite: false,
       token
     });
-    return Response.json({ pathname: blob.pathname, url: blob.url, ukuran: formatBytes(berkas.size) });
+    return Response.json({ pathname: blob.pathname, url: blob.url, ukuran: berkas.size });
   } catch (galat) {
     const hasil = pesanGalat(galat);
     return Response.json({ pesan: hasil.pesan }, { status: hasil.status });
@@ -108,6 +102,6 @@ export async function POST(permintaan) {
 }
 
 export default async function handler(permintaanNode, tanggapanNode) {
-  const hasil = await kirimResponsVercel(POST, permintaanNode);
+  const hasil = await kirimResponsVercel(POST, permintaanNode, 'POST');
   return tulisResponsVercel(hasil, tanggapanNode);
 }

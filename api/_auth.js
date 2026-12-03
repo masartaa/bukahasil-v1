@@ -39,6 +39,7 @@ export function buatCookie(permintaan) {
 }
 
 export function sudahMasuk(permintaan) {
+  if (!process.env.ADMIN_SESSION_SECRET) return false;
   const mentah = permintaan.headers.get('cookie') || '';
   const cocok = mentah.match(new RegExp(`(?:^|;\\s*)${NAMA_COOKIE}=([^;]+)`));
   if (!cocok) return false;

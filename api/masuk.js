@@ -15,6 +15,6 @@ export async function POST(permintaan) {
 }
 
 export default async function handler(permintaanNode, tanggapanNode) {
-  const hasil = await kirimResponsVercel(POST, permintaanNode);
+  const hasil = await kirimResponsVercel(POST, permintaanNode, 'POST');
   return tulisResponsVercel(hasil, tanggapanNode);
 }

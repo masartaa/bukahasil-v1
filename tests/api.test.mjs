@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import { POST as unggah, pesanGalat } from '../api/unggah.js';
 import { POST as masuk } from '../api/masuk.js';
+import { GET as sesi } from '../api/sesi.js';
 import { buatCookie, sudahMasuk, sandiCocok } from '../api/_auth.js';
+import { kirimResponsVercel } from '../api/_vercel.js';
 import { BlobStoreNotFoundError, BlobAccessError, BlobStoreSuspendedError } from '@vercel/blob';
 
 const SANDI = 'sandi-uji-operator';
@@ -156,4 +158,29 @@ test('galat tak dikenal tetap memuat pesan aslinya', () => {
   assert.equal(hasil.status, 502);
   assert.match(hasil.pesan, /koneksi terputus/);
   assert.match(hasil.pesan, /Error/);
+});
+
+test('sesi tidak crash 500 saat ADMIN_SESSION_SECRET kosong walau ada cookie', async () => {
+  const cookie = buatCookie(permintaanAwal()).split(';')[0];
+  delete process.env.ADMIN_SESSION_SECRET;
+  const respons = await sesi(new Request('https://bukahasil.test/api/sesi', { headers: { cookie } }));
+  assert.equal(respons.status, 200);
+  assert.deepEqual(await respons.json(), { masuk: false });
+});
+
+test('wrapper Vercel membaca req.body JSON yang sudah diparse dan menolak metode salah', async () => {
+  const reqJson = {
+    method: 'POST',
+    url: '/api/masuk',
+    headers: { host: 'bukahasil.test', 'x-forwarded-proto': 'https', 'content-type': 'application/json' },
+    body: { sandi: SANDI },
+    async *[Symbol.asyncIterator]() {}
+  };
+  const ok = await kirimResponsVercel(masuk, reqJson, 'POST');
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get('set-cookie'), /HttpOnly/);
+
+  const salahMetode = await kirimResponsVercel(masuk, { method: 'GET', url: '/api/masuk', headers: {} }, 'POST');
+  assert.equal(salahMetode.status, 405);
+  assert.equal(salahMetode.headers.get('allow'), 'POST');
 });

@@ -6,6 +6,6 @@ export async function GET(permintaan) {
 }
 
 export default async function handler(permintaanNode, tanggapanNode) {
-  const hasil = await kirimResponsVercel(GET, permintaanNode);
+  const hasil = await kirimResponsVercel(GET, permintaanNode, 'GET');
   return tulisResponsVercel(hasil, tanggapanNode);
 }
