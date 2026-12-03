@@ -301,7 +301,7 @@ el.unduhManifest.addEventListener('click', () => {
 
 periksaSesi();
 
-fetch('../manifest.json')
+fetch('/manifest.json')
   .then(respons => {
     if (!respons.ok) throw new Error('Manifest tidak dapat dibaca');
     return respons.json();
