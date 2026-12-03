@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "versi": 1,
+    "tanggal_pembaruan": "2026-12-03",
+    "catatan": "Manifest awal. Dokumen resmi belum diisi."
+  },
+  "jenis_pemilihan": [
+    {"kode": "PILPRES", "nama": "Presiden dan Wakil Presiden", "kategori": "pemilu"},
+    {"kode": "DPD-RI", "nama": "DPD RI", "kategori": "pemilu"},
+    {"kode": "DPR-RI", "nama": "DPR RI", "kategori": "pemilu"},
+    {"kode": "DPRD-PROV", "nama": "DPRD Provinsi", "kategori": "pemilu"},
+    {"kode": "DPRD-KAB", "nama": "DPRD Kabupaten", "kategori": "pemilu"},
+    {"kode": "PILGUB", "nama": "Gubernur dan Wakil Gubernur", "kategori": "pilkada"},
+    {"kode": "PILBUP", "nama": "Bupati dan Wakil Bupati", "kategori": "pilkada"}
+  ],
+  "kecamatan": [
+    {"kode": "AMBARAWA", "nama": "Ambarawa", "dapil": {}},
+    {"kode": "BANYUBIRU", "nama": "Banyubiru", "dapil": {}},
+    {"kode": "BANCAK", "nama": "Bancak", "dapil": {}},
+    {"kode": "BANDUNGAN", "nama": "Bandungan", "dapil": {}},
+    {"kode": "BAWEN", "nama": "Bawen", "dapil": {}},
+    {"kode": "BERGAS", "nama": "Bergas", "dapil": {}},
+    {"kode": "BRINGIN", "nama": "Bringin", "dapil": {}},
+    {"kode": "GETASAN", "nama": "Getasan", "dapil": {}},
+    {"kode": "JAMBU", "nama": "Jambu", "dapil": {}},
+    {"kode": "KALIWUNGU", "nama": "Kaliwungu", "dapil": {}},
+    {"kode": "PABELAN", "nama": "Pabelan", "dapil": {}},
+    {"kode": "PRINGAPUS", "nama": "Pringapus", "dapil": {}},
+    {"kode": "SUMOWONO", "nama": "Sumowono", "dapil": {}},
+    {"kode": "SURUH", "nama": "Suruh", "dapil": {}},
+    {"kode": "SUSUKAN", "nama": "Susukan", "dapil": {}},
+    {"kode": "TENGARAN", "nama": "Tengaran", "dapil": {}},
+    {"kode": "TUNTANG", "nama": "Tuntang", "dapil": {}},
+    {"kode": "UNGARAN-BARAT", "nama": "Ungaran Barat", "dapil": {}},
+    {"kode": "UNGARAN-TIMUR", "nama": "Ungaran Timur", "dapil": {}}
+  ],
+  "dapil": [
+    {"kode": "DPR-RI-JATENG-1", "jenis": "DPR-RI", "nama": "Dapil Jawa Tengah 1", "kecamatan": []},
+    {"kode": "DPRD-PROV-JATENG-2", "jenis": "DPRD-PROV", "nama": "Dapil Jawa Tengah 2", "kecamatan": []},
+    {"kode": "SEMARANG-1", "jenis": "DPRD-KAB", "nama": "Semarang 1", "kecamatan": []},
+    {"kode": "SEMARANG-2", "jenis": "DPRD-KAB", "nama": "Semarang 2", "kecamatan": []},
+    {"kode": "SEMARANG-3", "jenis": "DPRD-KAB", "nama": "Semarang 3", "kecamatan": []},
+    {"kode": "SEMARANG-4", "jenis": "DPRD-KAB", "nama": "Semarang 4", "kecamatan": []},
+    {"kode": "SEMARANG-5", "jenis": "DPRD-KAB", "nama": "Semarang 5", "kecamatan": []}
+  ],
+  "dokumen": []
+}

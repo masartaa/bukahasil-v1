@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal dokumen D.Hasil Kecamatan Kabupaten Semarang">
+  <title>BukaHasil - D.Hasil Kecamatan Kabupaten Semarang</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#beranda" aria-label="BukaHasil, kembali ke beranda">
+        <img src="logo.png" alt="Logo KPU Kabupaten Semarang" class="brand-logo" style="height: 42px;">
+        <span><strong>BukaHasil</strong><small>Kabupaten Semarang</small></span>
+      </a>
+      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
+        <a class="active" href="#beranda">Beranda</a>
+        <a href="#dokumen">Unduh Dokumen</a>
+        <a href="#kecamatan">Kecamatan</a>
+        <a href="#tentang">Tentang</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-copy">
+        <p class="kicker">Portal dokumen pemilu dan pilkada</p>
+        <h1>D.Hasil Kecamatan</h1>
+        <p class="hero-lead">Temukan dokumen hasil pemilihan 2024 berdasarkan jenis pemilihan dan wilayah Kecamatan Kabupaten Semarang.</p>
+        <a class="primary-button" href="#dokumen">Cari dokumen</a>
+      </div>
+      <div class="hero-summary" aria-label="Ringkasan portal">
+        <div><strong id="document-count">0</strong><span>dokumen terverifikasi</span></div>
+        <div><strong id="complete-count">0%</strong><span>kelengkapan 2024</span></div>
+        <div><strong id="district-count">19</strong><span>kecamatan</span></div>
+      </div>
+    </section>
+
+    <section class="notice" aria-label="Catatan dokumen">
+      <strong>Catatan resmi</strong>
+      <p>Dokumen yang ditayangkan hanya salinan yang berstatus Terverifikasi. Dokumen berlaku tetap merupakan salinan resmi KPU.</p>
+    </section>
+
+    <section class="document-section" id="dokumen">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">Arsip 2024</p>
+          <h2>Cari dokumen</h2>
+        </div>
+        <p id="result-count" class="result-count">Memuat data...</p>
+      </div>
+
+      <form class="filters" id="filters">
+        <label>Tahun
+          <select id="year-filter"><option value="2024">2024</option></select>
+        </label>
+        <label>Jenis pemilihan
+          <select id="type-filter"><option value="">Semua jenis</option></select>
+        </label>
+        <label>Kecamatan
+          <select id="district-filter"><option value="">Semua kecamatan</option></select>
+        </label>
+        <label>Status
+          <select id="status-filter">
+            <option value="">Semua status</option>
+            <option value="Terverifikasi">Terverifikasi</option>
+            <option value="Dalam pemeriksaan">Dalam pemeriksaan</option>
+            <option value="Belum tersedia">Belum tersedia</option>
+          </select>
+        </label>
+        <label class="search-field">Cari
+          <input id="search-input" type="search" placeholder="Nama kecamatan atau jenis" autocomplete="off">
+        </label>
+        <button class="reset-button" id="reset-button" type="reset">Reset</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Jenis pemilihan</th><th>Kecamatan</th><th>Dapil</th><th>Status</th><th>Berkas</th><th></th></tr>
+          </thead>
+          <tbody id="document-table"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination" aria-label="Navigasi halaman"></div>
+    </section>
+
+    <section class="district-section" id="kecamatan">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">Wilayah</p>
+          <h2>Daftar kecamatan</h2>
+        </div>
+      </div>
+      <div class="district-grid" id="district-grid"></div>
+    </section>
+
+    <section class="about-section" id="tentang">
+      <h2>Tentang portal</h2>
+      <p>BukaHasil menayangkan arsip D.Hasil Kecamatan untuk memudahkan pencarian dan pengunduhan dokumen Pemilu dan Pilkada 2024 di Kabupaten Semarang.</p>
+      <p>Data yang ditayangkan berasal dari manifest portal. Status pemeriksaan dipertahankan agar pengunjung tidak menyalahgunakan dokumen yang belum diverifikasi.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>BukaHasil</strong><span>Portal D.Hasil Kecamatan Kabupaten Semarang</span></div>
+    <p>Dokumen yang berlaku adalah salinan resmi KPU.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

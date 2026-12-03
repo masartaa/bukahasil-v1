@@ -1,0 +1,7 @@
+export async function POST(permintaan) {
+  const protokol = permintaan.headers.get('x-forwarded-proto') || 'https';
+  const samaran = protokol === 'https' ? '; Secure' : '';
+  return Response.json({ pesan: 'Keluar' }, {
+    headers: { 'Set-Cookie': `bh_admin=; HttpOnly; SameSite=Strict; Path=/${samaran}; Max-Age=0` }
+  });
+}
