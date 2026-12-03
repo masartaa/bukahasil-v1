@@ -1,9 +1,17 @@
+import { createHash } from 'node:crypto';
 import { put, head, BlobNotFoundError, BlobStoreNotFoundError, BlobStoreSuspendedError, BlobAccessError } from '@vercel/blob';
 import { terkonfigurasi, sudahMasuk } from './_auth.js';
+import { bacaManifest, simpanManifest } from './_manifest.js';
 import { kirimResponsVercel, tulisResponsVercel } from './_vercel.js';
 
 const BATAS_UKURAN = 25 * 1024 * 1024;
 const POLA_TAHUN = /^\d{4}$/;
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
 // Hanya huruf besar, angka, dan tanda hubung. Ini yang mencegah karakter aneh dan path traversal
 // masuk ke nama berkas, bukan daftar jenis pemilihan yang harus disalin ulang di sini.
 const POLA_KODE = /^[A-Z0-9-]{2,30}$/;
@@ -87,14 +95,39 @@ export async function POST(permintaan) {
   }
 
   try {
-    const blob = await put(pathname, berkas, {
+    const isi = Buffer.from(await berkas.arrayBuffer());
+    const hashSha256 = createHash('sha256').update(isi).digest('hex');
+    const blob = await put(pathname, isi, {
       access: 'public',
       contentType: 'application/pdf',
       addRandomSuffix: false,
       allowOverwrite: false,
       token
     });
-    return Response.json({ pathname: blob.pathname, url: blob.url, ukuran: berkas.size });
+
+    const manifest = await bacaManifest(token);
+    const kec = manifest.kecamatan.find(item => item.kode === kecamatan);
+    const tanggal = new Date().toISOString().slice(0, 10);
+    const entri = {
+      id: `${tahun}-${jenis}-${kecamatan}-v${versi}`,
+      tahun: Number(tahun),
+      jenis,
+      kecamatan,
+      dapil: kec?.dapil?.[jenis] || '',
+      status: 'Terverifikasi',
+      url_blob: blob.url,
+      ukuran: formatBytes(berkas.size),
+      hash_sha256: hashSha256,
+      versi,
+      tanggal_unggah: tanggal,
+      catatan: ''
+    };
+    manifest.dokumen.push(entri);
+    manifest.meta.versi = Number(manifest.meta.versi || 0) + 1;
+    manifest.meta.tanggal_pembaruan = tanggal;
+    await simpanManifest(manifest, token);
+
+    return Response.json({ pathname: blob.pathname, url: blob.url, ukuran: berkas.size, entri, manifest });
   } catch (galat) {
     const hasil = pesanGalat(galat);
     return Response.json({ pesan: hasil.pesan }, { status: hasil.status });

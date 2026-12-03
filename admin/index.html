@@ -37,7 +37,7 @@
     <div id="area-kerja" hidden>
       <section class="admin-panel" aria-labelledby="judul-unggah">
         <h1 id="judul-unggah">Unggah D.Hasil</h1>
-        <p class="admin-note">Nama berkas dibuat otomatis dari tahun, jenis pemilihan, kecamatan, dan versi. Berkas baru masuk sebagai <strong>Dalam pemeriksaan</strong> dan belum tayang di portal publik.</p>
+        <p class="admin-note">Nama berkas dibuat otomatis dari tahun, jenis pemilihan, kecamatan, dan versi. Setelah diunggah, dokumen <strong>langsung tayang</strong> di portal publik.</p>
 
         <form id="form-unggah" class="admin-form">
           <label>Tahun
@@ -52,7 +52,11 @@
           <label>Berkas PDF
             <input id="berkas" type="file" accept="application/pdf,.pdf" required>
           </label>
-          <button class="primary-button" type="submit">Unggah berkas</button>
+          <label class="admin-check">
+            <input id="kompres" type="checkbox" checked>
+            <span>Kompres PDF otomatis sebelum unggah (perkecil ukuran scan agar lebih ringan)</span>
+          </label>
+          <button class="primary-button" type="submit">Unggah &amp; tayangkan</button>
         </form>
 
         <p class="admin-status" id="pesan-unggah" role="status" aria-live="polite"></p>
@@ -60,10 +64,12 @@
       </section>
 
       <section class="admin-panel" id="panel-hasil" hidden aria-labelledby="judul-hasil">
-        <h2 id="judul-hasil">Langkah berikutnya</h2>
-        <p class="admin-note">Berkas sudah di Blob, tetapi portal publik belum berubah sampai manifest di-commit. Unduh manifest terbaru, ganti <code>manifest.json</code> di repositori, lalu commit.</p>
-        <button class="primary-button" id="unduh-manifest" type="button">Unduh manifest.json</button>
-        <p class="admin-status" id="pesan-manifest" role="status" aria-live="polite"></p>
+        <h2 id="judul-hasil">Berhasil ditayangkan</h2>
+        <p class="admin-note">Berkas sudah tersimpan di Blob dan langsung tampil di portal publik tanpa perlu commit manual.</p>
+        <div class="admin-actions">
+          <a class="primary-button" href="/#dokumen" target="_blank" rel="noopener">Lihat di portal publik</a>
+          <a class="reset-button" id="tautan-pdf" href="#" target="_blank" rel="noopener">Buka PDF</a>
+        </div>
         <ul class="admin-list" id="daftar-baru"></ul>
       </section>
 

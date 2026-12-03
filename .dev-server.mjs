@@ -6,6 +6,7 @@ import { extname, join, resolve } from 'node:path';
 const AKAR = resolve('.');
 const TIPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 const RUTE = {
+  '/api/manifest': './api/manifest.js',
   '/api/masuk': './api/masuk.js',
   '/api/keluar': './api/keluar.js',
   '/api/sesi': './api/sesi.js',

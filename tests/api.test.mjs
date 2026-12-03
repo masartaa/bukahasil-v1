@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { POST as unggah, pesanGalat } from '../api/unggah.js';
 import { POST as masuk } from '../api/masuk.js';
 import { GET as sesi } from '../api/sesi.js';
+import { GET as manifest } from '../api/manifest.js';
 import { buatCookie, sudahMasuk, sandiCocok } from '../api/_auth.js';
 import { kirimResponsVercel } from '../api/_vercel.js';
 import { BlobStoreNotFoundError, BlobAccessError, BlobStoreSuspendedError } from '@vercel/blob';
@@ -183,4 +184,14 @@ test('wrapper Vercel membaca req.body JSON yang sudah diparse dan menolak metode
   const salahMetode = await kirimResponsVercel(masuk, { method: 'GET', url: '/api/masuk', headers: {} }, 'POST');
   assert.equal(salahMetode.status, 405);
   assert.equal(salahMetode.headers.get('allow'), 'POST');
+});
+
+test('endpoint /api/manifest fallback ke manifest lokal saat token kosong', async () => {
+  delete process.env.BLOB_READ_WRITE_TOKEN;
+  const respons = await manifest();
+  assert.equal(respons.status, 200);
+  assert.equal(respons.headers.get('cache-control'), 'no-store');
+  const data = await respons.json();
+  assert.ok(Array.isArray(data.kecamatan) && data.kecamatan.length === 19);
+  assert.ok(Array.isArray(data.dokumen));
 });

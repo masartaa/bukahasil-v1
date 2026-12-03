@@ -14,6 +14,10 @@
 .admin-form input[type="file"] { padding: 10px; background: #fafbf9; }
 .admin-form .primary-button { justify-self: start; border: 0; cursor: pointer; }
 .admin-form button:disabled { opacity: 0.6; cursor: wait; }
+.admin-form label.admin-check { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; }
+.admin-form label.admin-check input { width: 20px; height: 20px; min-height: 20px; margin: 0; flex: 0 0 auto; accent-color: var(--maroon); }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin-actions .reset-button { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* Pesan galat ditandai teks tebal dan garis, bukan hanya warna, supaya tetap terbaca. */
 .admin-status:empty { display: none; }

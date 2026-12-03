@@ -155,11 +155,19 @@ mainNav.querySelectorAll('a').forEach(link => {
   });
 });
 
-fetch('manifest.json')
-  .then(response => {
-    if (!response.ok) throw new Error('Manifest tidak dapat dimuat');
-    return response.json();
-  })
+async function loadManifest() {
+  for (const url of ['/api/manifest', 'manifest.json']) {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (response.ok) return await response.json();
+    } catch {
+      // Lanjut ke fallback statis jika endpoint API tidak tersedia.
+    }
+  }
+  throw new Error('Manifest tidak dapat dimuat');
+}
+
+loadManifest()
   .then(data => {
     manifest = data;
     populateOptions();
