@@ -1,5 +1,6 @@
 import { put, head, BlobNotFoundError, BlobStoreNotFoundError, BlobStoreSuspendedError, BlobAccessError } from '@vercel/blob';
 import { terkonfigurasi, sudahMasuk } from './_auth.js';
+import { kirimResponsVercel, tulisResponsVercel } from './_vercel.js';
 
 const BATAS_UKURAN = 25 * 1024 * 1024;
 const POLA_TAHUN = /^\d{4}$/;
@@ -104,4 +105,9 @@ export async function POST(permintaan) {
     const hasil = pesanGalat(galat);
     return Response.json({ pesan: hasil.pesan }, { status: hasil.status });
   }
+}
+
+export default async function handler(permintaanNode, tanggapanNode) {
+  const hasil = await kirimResponsVercel(POST, permintaanNode);
+  return tulisResponsVercel(hasil, tanggapanNode);
 }

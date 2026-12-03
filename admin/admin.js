@@ -153,9 +153,18 @@ el.formMasuk.addEventListener('submit', async peristiwa => {
       credentials: 'same-origin',
       body: JSON.stringify({ sandi: el.sandi.value })
     });
-    const data = await respons.json();
+
+    let data = {};
+    const jenis = respons.headers.get('content-type') || '';
+    if (jenis.includes('application/json')) {
+      data = await respons.json();
+    } else {
+      const teks = await respons.text();
+      data.pesan = teks || `Server mengembalikan HTTP ${respons.status}`;
+    }
+
     if (!respons.ok) {
-      pesan(el.pesanMasuk, data.pesan || 'Tidak dapat masuk.', 'galat');
+      pesan(el.pesanMasuk, data.pesan || `Tidak dapat masuk (HTTP ${respons.status}).`, 'galat');
       return;
     }
     el.sandi.value = '';

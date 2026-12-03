@@ -1,4 +1,5 @@
 import { buatCookie, sandiCocok, terkonfigurasi } from './_auth.js';
+import { kirimResponsVercel, tulisResponsVercel } from './_vercel.js';
 
 export async function POST(permintaan) {
   if (!terkonfigurasi()) {
@@ -11,4 +12,9 @@ export async function POST(permintaan) {
   }
 
   return Response.json({ pesan: 'Masuk berhasil' }, { headers: { 'Set-Cookie': buatCookie(permintaan) } });
+}
+
+export default async function handler(permintaanNode, tanggapanNode) {
+  const hasil = await kirimResponsVercel(POST, permintaanNode);
+  return tulisResponsVercel(hasil, tanggapanNode);
 }
