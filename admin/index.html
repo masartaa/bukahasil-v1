@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
@@ -18,7 +19,10 @@
         <img src="/logo.png" alt="Logo KPU Kabupaten Semarang" class="brand-logo">
         <span><strong>DATA SERASI</strong><small>Panel Operator · KPU Kabupaten Semarang</small></span>
       </a>
-      <button class="reset-button" id="keluar" type="button" hidden>Keluar</button>
+      <div class="header-tools">
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Aktifkan mode gelap" aria-pressed="false"></button>
+        <button class="reset-button" id="keluar" type="button" hidden>Keluar</button>
+      </div>
     </div>
   </header>
 
@@ -117,6 +121,7 @@
     <p>Dokumen yang berlaku adalah salinan resmi KPU.</p>
   </footer>
 
+  <script src="/theme.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>

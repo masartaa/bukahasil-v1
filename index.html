@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script>(function(){try{var t=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,14 +19,17 @@
         <img src="logo.png" alt="Logo KPU Kabupaten Semarang" class="brand-logo">
         <span><strong>DATA SERASI</strong><small>KPU Kabupaten Semarang</small></span>
       </a>
-      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
-      <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
-        <a class="active" href="#beranda">Beranda</a>
-        <a href="#dokumen">Unduh Dokumen</a>
-        <a href="#peta-dapil">Peta Dapil</a>
-        <a href="#kecamatan">Kecamatan</a>
-        <a href="#tentang">Tentang</a>
-      </nav>
+      <div class="header-tools">
+        <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
+          <a class="active" href="#beranda">Beranda</a>
+          <a href="#dokumen">Unduh Dokumen</a>
+          <a href="#peta-dapil">Peta Dapil</a>
+          <a href="#kecamatan">Kecamatan</a>
+          <a href="#tentang">Tentang</a>
+        </nav>
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Aktifkan mode gelap" aria-pressed="false"></button>
+        <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      </div>
     </div>
   </header>
 
@@ -168,6 +172,7 @@
     <p>Dokumen yang berlaku adalah salinan resmi KPU.</p>
   </footer>
 
+  <script src="/theme.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>

@@ -85,6 +85,20 @@
 .admin-list { margin: 16px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .admin-list li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
+:root[data-theme="dark"] .admin-form input,
+:root[data-theme="dark"] .admin-form select,
+:root[data-theme="dark"] .admin-search input,
+:root[data-theme="dark"] .admin-status-select,
+:root[data-theme="dark"] .admin-dropzone input[type="file"] { background: var(--surface-soft); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .admin-dropzone,
+:root[data-theme="dark"] .admin-preview { background: #121815; border-color: var(--line); }
+:root[data-theme="dark"] .admin-dropzone.aktif { background: var(--maroon-soft); border-color: var(--maroon); }
+:root[data-theme="dark"] .danger-button { background: var(--surface); border-color: rgba(248, 113, 113, .45); color: var(--red); }
+:root[data-theme="dark"] .danger-button:hover { background: rgba(248, 113, 113, .14); border-color: var(--red); }
+:root[data-theme="dark"] .admin-status.galat { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+:root[data-theme="dark"] .admin-status.berhasil { background: rgba(22, 163, 74, .16); color: #86efac; }
+:root[data-theme="dark"] .admin-status.proses { background: rgba(234, 185, 73, .16); color: #fde047; }
+
 @media (max-width: 680px) {
   .admin-main { padding: 20px 14px 40px; }
   .admin-kpis { grid-template-columns: 1fr; gap: 10px; }
