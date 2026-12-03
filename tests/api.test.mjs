@@ -5,6 +5,7 @@ import { POST as unggah, pesanGalat } from '../api/unggah.js';
 import { POST as masuk } from '../api/masuk.js';
 import { GET as sesi } from '../api/sesi.js';
 import { GET as manifest } from '../api/manifest.js';
+import { PATCH as ubahDokumen, DELETE as hapusDokumen } from '../api/dokumen.js';
 import { buatCookie, sudahMasuk, sandiCocok } from '../api/_auth.js';
 import { kirimResponsVercel } from '../api/_vercel.js';
 import { BlobStoreNotFoundError, BlobAccessError, BlobStoreSuspendedError } from '@vercel/blob';
@@ -194,4 +195,28 @@ test('endpoint /api/manifest fallback ke manifest lokal saat token kosong', asyn
   const data = await respons.json();
   assert.ok(Array.isArray(data.kecamatan) && data.kecamatan.length === 19);
   assert.ok(Array.isArray(data.dokumen));
+});
+
+test('endpoint /api/dokumen menolak tanpa sesi dan memvalidasi payload', async () => {
+  const tanpaSesi = await ubahDokumen(new Request('https://bukahasil.test/api/dokumen', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2024-PILPRES-BAWEN-v1', status: 'Terverifikasi' })
+  }));
+  assert.equal(tanpaSesi.status, 401);
+
+  const cookie = buatCookie(permintaanAwal()).split(';')[0];
+  const statusSalah = await ubahDokumen(new Request('https://bukahasil.test/api/dokumen', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({ id: '2024-PILPRES-BAWEN-v1', status: 'Sembarang' })
+  }));
+  assert.equal(statusSalah.status, 400);
+
+  const tanpaId = await hapusDokumen(new Request('https://bukahasil.test/api/dokumen', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({})
+  }));
+  assert.equal(tanpaId.status, 400);
 });

@@ -73,9 +73,25 @@
         <ul class="admin-list" id="daftar-baru"></ul>
       </section>
 
-      <section class="admin-panel" aria-labelledby="judul-ringkas">
-        <h2 id="judul-ringkas">Kelengkapan</h2>
-        <p class="admin-note" id="ringkas-kelengkapan">Menghitung...</p>
+      <section class="admin-panel" aria-labelledby="judul-kelola">
+        <div class="admin-panel-head">
+          <div>
+            <h2 id="judul-kelola">Kelola dokumen</h2>
+            <p class="admin-note" id="ringkas-kelengkapan">Menghitung...</p>
+          </div>
+          <label class="admin-search">Cari dokumen
+            <input id="cari-dokumen" type="search" placeholder="Kecamatan, jenis, atau ID" autocomplete="off">
+          </label>
+        </div>
+        <p class="admin-status" id="pesan-kelola" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Dokumen</th><th>Status</th><th>Berkas</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tabel-dokumen"></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>

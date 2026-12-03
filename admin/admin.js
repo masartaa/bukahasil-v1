@@ -25,7 +25,10 @@ const el = {
   panelHasil: document.querySelector('#panel-hasil'),
   tautanPdf: document.querySelector('#tautan-pdf'),
   daftarBaru: document.querySelector('#daftar-baru'),
-  ringkasKelengkapan: document.querySelector('#ringkas-kelengkapan')
+  ringkasKelengkapan: document.querySelector('#ringkas-kelengkapan'),
+  cariDokumen: document.querySelector('#cari-dokumen'),
+  pesanKelola: document.querySelector('#pesan-kelola'),
+  tabelDokumen: document.querySelector('#tabel-dokumen')
 };
 
 const state = { manifest: null, hash: null, galat: false };
@@ -111,6 +114,10 @@ function namaJenis(kode) {
   return state.manifest.jenis_pemilihan.find(item => item.kode === kode)?.nama || kode;
 }
 
+function namaKecamatan(kode) {
+  return state.manifest.kecamatan.find(item => item.kode === kode)?.nama || kode;
+}
+
 function versiBerikutnya(tahun, jenis, kecamatan) {
   const cocok = state.manifest.dokumen.filter(dok => dok.tahun === tahun && dok.jenis === jenis && dok.kecamatan === kecamatan);
   return cocok.reduce((tertinggi, dok) => Math.max(tertinggi, Number(dok.versi) || 0), 0) + 1;
@@ -118,8 +125,51 @@ function versiBerikutnya(tahun, jenis, kecamatan) {
 
 function renderKelengkapan() {
   const terverifikasi = state.manifest.dokumen.filter(dok => dok.status === 'Terverifikasi').length;
+  const total = state.manifest.dokumen.length;
   const target = state.manifest.kecamatan.length * state.manifest.jenis_pemilihan.length;
-  el.ringkasKelengkapan.textContent = `${terverifikasi} dari ${target} dokumen (${Math.round((terverifikasi / target) * 100)}%) berstatus Terverifikasi. Status lain tidak tayang di portal publik.`;
+  el.ringkasKelengkapan.textContent = `${total} berkas tersimpan · ${terverifikasi} dari ${target} (${Math.round((terverifikasi / target) * 100)}%) berstatus Terverifikasi.`;
+}
+
+const DAFTAR_STATUS = ['Terverifikasi', 'Dalam pemeriksaan', 'Belum tersedia'];
+
+function renderDaftarDokumen() {
+  if (!state.manifest) return;
+  const kueri = el.cariDokumen.value.trim().toLowerCase();
+  const daftar = [...state.manifest.dokumen].reverse().filter(dok => {
+    if (!kueri) return true;
+    const teks = `${dok.id} ${namaJenis(dok.jenis)} ${namaKecamatan(dok.kecamatan)} ${dok.status}`.toLowerCase();
+    return teks.includes(kueri);
+  });
+
+  if (!daftar.length) {
+    const kosong = state.manifest.dokumen.length === 0;
+    el.tabelDokumen.innerHTML = `<tr class="empty-row"><td colspan="4"><strong>${kosong ? 'Belum ada berkas terunggah' : 'Tidak ada berkas yang sesuai'}</strong>${kosong ? 'Unggah PDF D.Hasil di formulir di atas untuk mulai mengisi arsip.' : 'Ubah kata pencarian.'}</td></tr>`;
+    return;
+  }
+
+  el.tabelDokumen.innerHTML = daftar.map(dok => {
+    const opsi = DAFTAR_STATUS.map(st => `<option value="${st}"${dok.status === st ? ' selected' : ''}>${st}</option>`).join('');
+    const aman = /^https?:\/\//i.test(dok.url_blob || '');
+    return `<tr>
+      <td>
+        <strong>${escapeHtml(namaJenis(dok.jenis))}</strong> — ${escapeHtml(namaKecamatan(dok.kecamatan))}
+        <span class="admin-doc-meta">${escapeHtml(dok.id)}</span>
+      </td>
+      <td>
+        <select class="admin-status-select" data-id="${escapeHtml(dok.id)}" aria-label="Status ${escapeHtml(dok.id)}">${opsi}</select>
+      </td>
+      <td>
+        ${escapeHtml(dok.ukuran || '-')}
+        <span class="admin-doc-meta">${escapeHtml(dok.tanggal_unggah || '-')}</span>
+      </td>
+      <td>
+        <div class="admin-row-actions">
+          ${aman ? `<a class="reset-button" href="${escapeHtml(dok.url_blob)}" target="_blank" rel="noopener">Buka</a>` : ''}
+          <button class="danger-button" type="button" data-hapus="${escapeHtml(dok.id)}">Hapus</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
 }
 
 function isiPilihan() {
@@ -334,10 +384,85 @@ el.formUnggah.addEventListener('submit', async peristiwa => {
     el.formUnggah.reset();
     bersihkanPratinjau();
     renderKelengkapan();
+    renderDaftarDokumen();
     el.panelHasil.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch {
     pesan(el.pesanUnggah, 'Tidak dapat menghubungi server.', 'galat');
   } finally {
+    tombol.disabled = false;
+  }
+});
+
+el.cariDokumen.addEventListener('input', renderDaftarDokumen);
+
+el.tabelDokumen.addEventListener('change', async peristiwa => {
+  const select = peristiwa.target.closest('.admin-status-select');
+  if (!select) return;
+  const id = select.dataset.id;
+  const statusBaru = select.value;
+  select.disabled = true;
+  pesan(el.pesanKelola, `Memperbarui status ${id}...`, 'proses');
+
+  try {
+    const respons = await fetch('/api/dokumen', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ id, status: statusBaru })
+    });
+    const data = await bacaRespons(respons);
+    if (respons.status === 401) {
+      pesan(el.pesanKelola, data.pesan || 'Sesi berakhir. Masuk ulang.', 'galat');
+      await periksaSesi();
+      return;
+    }
+    if (!respons.ok) {
+      pesan(el.pesanKelola, data.pesan || `Gagal memperbarui status (HTTP ${respons.status}).`, 'galat');
+      renderDaftarDokumen();
+      return;
+    }
+    if (data.manifest) state.manifest = data.manifest;
+    renderKelengkapan();
+    renderDaftarDokumen();
+    pesan(el.pesanKelola, `Status ${id} diubah menjadi ${statusBaru}.`, 'berhasil');
+  } catch {
+    pesan(el.pesanKelola, 'Tidak dapat menghubungi server.', 'galat');
+    renderDaftarDokumen();
+  }
+});
+
+el.tabelDokumen.addEventListener('click', async peristiwa => {
+  const tombol = peristiwa.target.closest('button[data-hapus]');
+  if (!tombol) return;
+  const id = tombol.dataset.hapus;
+  if (!window.confirm(`Hapus berkas ${id} dari Blob dan portal publik?`)) return;
+
+  tombol.disabled = true;
+  pesan(el.pesanKelola, `Menghapus ${id}...`, 'proses');
+  try {
+    const respons = await fetch('/api/dokumen', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ id })
+    });
+    const data = await bacaRespons(respons);
+    if (respons.status === 401) {
+      pesan(el.pesanKelola, data.pesan || 'Sesi berakhir. Masuk ulang.', 'galat');
+      await periksaSesi();
+      return;
+    }
+    if (!respons.ok) {
+      pesan(el.pesanKelola, data.pesan || `Gagal menghapus berkas (HTTP ${respons.status}).`, 'galat');
+      tombol.disabled = false;
+      return;
+    }
+    if (data.manifest) state.manifest = data.manifest;
+    renderKelengkapan();
+    renderDaftarDokumen();
+    pesan(el.pesanKelola, `Berkas ${id} telah dihapus.`, 'berhasil');
+  } catch {
+    pesan(el.pesanKelola, 'Tidak dapat menghubungi server.', 'galat');
     tombol.disabled = false;
   }
 });
@@ -361,6 +486,7 @@ muatManifest()
     state.manifest = data;
     isiPilihan();
     renderKelengkapan();
+    renderDaftarDokumen();
   })
   .catch(() => {
     el.statusHalaman.hidden = true;
