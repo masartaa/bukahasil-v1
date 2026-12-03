@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Panel operator - BukaHasil</title>
+  <title>Panel Operator — DATA SERASI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
@@ -13,7 +16,7 @@
     <div class="header-inner">
       <a class="brand" href="/">
         <img src="/logo.png" alt="Logo KPU Kabupaten Semarang" class="brand-logo">
-        <span><strong>Panel operator</strong><small>BukaHasil - Kabupaten Semarang</small></span>
+        <span><strong>DATA SERASI</strong><small>Panel Operator · KPU Kabupaten Semarang</small></span>
       </a>
       <button class="reset-button" id="keluar" type="button" hidden>Keluar</button>
     </div>
@@ -22,8 +25,9 @@
   <main class="admin-main">
     <p class="admin-state" id="status-halaman">Memeriksa sesi...</p>
 
-    <section class="admin-panel" id="panel-masuk" aria-labelledby="judul-masuk">
-      <h1 id="judul-masuk">Masuk</h1>
+    <section class="admin-panel admin-login-card" id="panel-masuk" aria-labelledby="judul-masuk">
+      <p class="kicker">Akses Internal</p>
+      <h1 id="judul-masuk">Masuk Operator</h1>
       <p class="admin-note">Panel ini hanya untuk operator KPU Kabupaten Semarang.</p>
       <form id="form-masuk" class="admin-form">
         <label>Sandi
@@ -35,21 +39,31 @@
     </section>
 
     <div id="area-kerja" hidden>
+      <section class="admin-kpis" aria-label="Ringkasan arsip">
+        <div class="admin-kpi"><span class="admin-kpi-label">Total berkas</span><strong id="kpi-total">0</strong></div>
+        <div class="admin-kpi"><span class="admin-kpi-label">Terverifikasi</span><strong id="kpi-verif">0</strong></div>
+        <div class="admin-kpi"><span class="admin-kpi-label">Kelengkapan 2024</span><strong id="kpi-persen">0%</strong></div>
+      </section>
+
       <section class="admin-panel" aria-labelledby="judul-unggah">
+        <p class="kicker">Unggah Arsip</p>
         <h1 id="judul-unggah">Unggah D.Hasil</h1>
-        <p class="admin-note">Nama berkas dibuat otomatis dari tahun, jenis pemilihan, kecamatan, dan versi. Setelah diunggah, dokumen <strong>langsung tayang</strong> di portal publik.</p>
+        <p class="admin-note">Nama berkas dibuat otomatis dari tahun, jenis pemilihan, kecamatan, dan versi. Setelah diunggah, dokumen <strong>langsung tayang</strong> di portal publik DATA SERASI.</p>
 
         <form id="form-unggah" class="admin-form">
-          <label>Tahun
-            <select id="tahun" required><option value="2024">2024</option></select>
-          </label>
-          <label>Jenis pemilihan
-            <select id="jenis" required></select>
-          </label>
-          <label>Kecamatan
-            <select id="kecamatan" required></select>
-          </label>
-          <label>Berkas PDF
+          <div class="admin-form-row">
+            <label>Tahun
+              <select id="tahun" required><option value="2024">2024</option></select>
+            </label>
+            <label>Jenis pemilihan
+              <select id="jenis" required></select>
+            </label>
+            <label>Kecamatan
+              <select id="kecamatan" required></select>
+            </label>
+          </div>
+          <label class="admin-dropzone" id="dropzone">
+            <span>Berkas PDF (klik atau tarik berkas ke sini)</span>
             <input id="berkas" type="file" accept="application/pdf,.pdf" required>
           </label>
           <label class="admin-check">
@@ -64,6 +78,7 @@
       </section>
 
       <section class="admin-panel" id="panel-hasil" hidden aria-labelledby="judul-hasil">
+        <p class="kicker">Tersimpan</p>
         <h2 id="judul-hasil">Berhasil ditayangkan</h2>
         <p class="admin-note">Berkas sudah tersimpan di Blob dan langsung tampil di portal publik tanpa perlu commit manual.</p>
         <div class="admin-actions">
@@ -76,6 +91,7 @@
       <section class="admin-panel" aria-labelledby="judul-kelola">
         <div class="admin-panel-head">
           <div>
+            <p class="kicker">Manajemen Arsip</p>
             <h2 id="judul-kelola">Kelola dokumen</h2>
             <p class="admin-note" id="ringkas-kelengkapan">Menghitung...</p>
           </div>
@@ -97,7 +113,7 @@
   </main>
 
   <footer>
-    <div><strong>BukaHasil</strong><span>Panel operator internal</span></div>
+    <div><strong>DATA SERASI</strong><span>Panel operator internal · KPU Kabupaten Semarang</span></div>
     <p>Dokumen yang berlaku adalah salinan resmi KPU.</p>
   </footer>
 

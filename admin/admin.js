@@ -26,6 +26,10 @@ const el = {
   tautanPdf: document.querySelector('#tautan-pdf'),
   daftarBaru: document.querySelector('#daftar-baru'),
   ringkasKelengkapan: document.querySelector('#ringkas-kelengkapan'),
+  kpiTotal: document.querySelector('#kpi-total'),
+  kpiVerif: document.querySelector('#kpi-verif'),
+  kpiPersen: document.querySelector('#kpi-persen'),
+  dropzone: document.querySelector('#dropzone'),
   cariDokumen: document.querySelector('#cari-dokumen'),
   pesanKelola: document.querySelector('#pesan-kelola'),
   tabelDokumen: document.querySelector('#tabel-dokumen')
@@ -127,7 +131,11 @@ function renderKelengkapan() {
   const terverifikasi = state.manifest.dokumen.filter(dok => dok.status === 'Terverifikasi').length;
   const total = state.manifest.dokumen.length;
   const target = state.manifest.kecamatan.length * state.manifest.jenis_pemilihan.length;
-  el.ringkasKelengkapan.textContent = `${total} berkas tersimpan · ${terverifikasi} dari ${target} (${Math.round((terverifikasi / target) * 100)}%) berstatus Terverifikasi.`;
+  const persen = target ? Math.min(100, Math.round((terverifikasi / target) * 100)) : 0;
+  el.ringkasKelengkapan.textContent = `${total} berkas tersimpan · ${terverifikasi} dari ${target} (${persen}%) berstatus Terverifikasi.`;
+  if (el.kpiTotal) el.kpiTotal.textContent = total;
+  if (el.kpiVerif) el.kpiVerif.textContent = terverifikasi;
+  if (el.kpiPersen) el.kpiPersen.textContent = `${persen}%`;
 }
 
 const DAFTAR_STATUS = ['Terverifikasi', 'Dalam pemeriksaan', 'Belum tersedia'];
@@ -298,6 +306,25 @@ el.keluar.addEventListener('click', async () => {
 
 el.berkas.addEventListener('change', () => pratinjau(el.berkas.files[0]));
 [el.tahun, el.jenis, el.kecamatan].forEach(select => select.addEventListener('change', () => pratinjau(el.berkas.files[0])));
+
+if (el.dropzone) {
+  ['dragenter', 'dragover'].forEach(ev => el.dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    el.dropzone.classList.add('aktif');
+  }));
+  ['dragleave', 'drop'].forEach(ev => el.dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    el.dropzone.classList.remove('aktif');
+  }));
+  el.dropzone.addEventListener('drop', e => {
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    el.berkas.files = dt.files;
+    pratinjau(file);
+  });
+}
 
 el.formUnggah.addEventListener('submit', async peristiwa => {
   peristiwa.preventDefault();
